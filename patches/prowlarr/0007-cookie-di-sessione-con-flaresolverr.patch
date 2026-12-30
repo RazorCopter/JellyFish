@@ -1,0 +1,77 @@
+diff --git a/src/NzbDrone.Core/IndexerProxies/FlareSolverr/FlareSolverr.cs b/src/NzbDrone.Core/IndexerProxies/FlareSolverr/FlareSolverr.cs
+index ddc4abd94..1ad5c480d 100644
+--- a/src/NzbDrone.Core/IndexerProxies/FlareSolverr/FlareSolverr.cs
++++ b/src/NzbDrone.Core/IndexerProxies/FlareSolverr/FlareSolverr.cs
+@@ -22,12 +22,15 @@ public class FlareSolverr : HttpIndexerProxyBase<FlareSolverrSettings>
+     {
+         private readonly IHttpProxySettingsProvider _proxySettingsProvider;
+         private readonly ICached<string> _cache;
++        // Jellyfish: cache Cloudflare cookies per host so follow-up requests (e.g. phpBB login POST) do not re-trigger a fresh solver session.
++        private readonly ICached<List<Cookie>> _cookieCache;
+ 
+         public FlareSolverr(IHttpProxySettingsProvider proxySettingsProvider, IProwlarrCloudRequestBuilder cloudRequestBuilder, IHttpClient httpClient, Logger logger, ILocalizationService localizationService, ICacheManager cacheManager)
+             : base(cloudRequestBuilder, httpClient, logger, localizationService)
+         {
+             _proxySettingsProvider = proxySettingsProvider;
+             _cache = cacheManager.GetCache<string>(typeof(string), "UserAgent");
++            _cookieCache = cacheManager.GetCache<List<Cookie>>(typeof(List<Cookie>), "CloudFlareCookies");
+         }
+ 
+         public override string Name => "FlareSolverr";
+@@ -43,6 +46,19 @@ public override HttpRequest PreRequest(HttpRequest request)
+                 request.Headers.UserAgent = _cache.Find(request.Url.Host);
+             }
+ 
++            // Jellyfish: reuse cached Cloudflare clearance cookies on subsequent requests to the same host.
++            var cachedCookies = _cookieCache.Find(request.Url.Host);
++            if (cachedCookies != null)
++            {
++                foreach (var cookie in cachedCookies)
++                {
++                    if (!request.Cookies.ContainsKey(cookie.Name))
++                    {
++                        request.Cookies.Add(cookie.Name, cookie.Value);
++                    }
++                }
++            }
++
+             return request;
+         }
+ 
+@@ -74,6 +90,13 @@ public override HttpResponse PostResponse(HttpResponse response)
+             _cache.Set(response.Request.Url.Host, result.Solution.UserAgent);
+             newRequest.Headers.UserAgent = result.Solution.UserAgent;
+ 
++            // Jellyfish: cache Cloudflare cookies so the next request (e.g. login POST) does not lose clearance.
++            var cfCookies = result.Solution.Cookies.Where(c => IsCloudflareCookie(c.Name)).ToList();
++            if (cfCookies.Count > 0)
++            {
++                _cookieCache.Set(response.Request.Url.Host, cfCookies, TimeSpan.FromMinutes(15));
++            }
++
+             InjectCookies(newRequest, result);
+ 
+             //Request again with User-Agent and Cookies from Flaresolverr
+@@ -82,6 +105,9 @@ public override HttpResponse PostResponse(HttpResponse response)
+             return finalResponse;
+         }
+ 
++        private static bool IsCloudflareCookie(string name)
++            => name.StartsWith("cf_", StringComparison.OrdinalIgnoreCase) || name.StartsWith("__cf", StringComparison.OrdinalIgnoreCase);
++
+         private void InjectCookies(HttpRequest request, FlareSolverrResponse flareSolverrResponse)
+         {
+             var rCookies = flareSolverrResponse.Solution.Cookies;
+@@ -95,6 +121,12 @@ private void InjectCookies(HttpRequest request, FlareSolverrResponse flareSolver
+ 
+             foreach (var rCookie in rCookies)
+             {
++                // Jellyfish: never overwrite an existing site session cookie (e.g. phpbb3_*_sid bound to a CSRF form_token).
++                if (!IsCloudflareCookie(rCookie.Name) && request.Cookies.ContainsKey(rCookie.Name))
++                {
++                    continue;
++                }
++
+                 request.Cookies.Remove(rCookie.Name);
+                 request.Cookies.Add(rCookie.Name, rCookie.Value);
+             }

@@ -8,9 +8,9 @@ Guardare, chiedere e scaricare film e serie da **un solo server, un solo indiriz
 
 ![Licenza GPL-3.0](https://img.shields.io/badge/licenza-GPL--3.0-blue) ![Jellyfin 12.4](https://img.shields.io/badge/Jellyfin-12.4-00a4dc) ![Docker](https://img.shields.io/badge/Docker-compose-2496ed) ![Linux x64](https://img.shields.io/badge/Linux-x64-444)
 
-[Finalità](#finalità) · [Funzioni](#che-cosa-fa) · [Schermate](#schermate) · [Requisiti](#requisiti) · [Installazione](#installazione-passo-passo) · [Primo avvio](#primo-avvio) · [Limiti](#limiti-noti) · [Licenze](#crediti-e-licenze)
+[Finalità](#finalità) · [Cosa sostituisce](#che-cosa-sostituisce) · [Funzioni](#che-cosa-fa) · [Schermate](#schermate) · [Requisiti](#requisiti) · [Installazione](#installazione-passo-passo) · [Primo avvio](#primo-avvio) · [Limiti](#limiti-noti) · [Licenze](#crediti-e-licenze)
 
-<sub>Le immagini con il logo grande sono illustrazioni generate con l'IA, non schermate reali: le schermate vere sono nella sezione <a href="#schermate">Schermate</a>. La conversione dei video in 4K dipende dalla scheda grafica e non è stata provata; nessuna fonte è configurata in partenza.</sub>
+<sub>Le immagini con il logo grande sono illustrazioni generate con l'IA, non schermate reali. La conversione dei video in 4K dipende dalla scheda grafica e non è stata provata; nessuna fonte è configurata in partenza.</sub>
 
 </div>
 
@@ -37,6 +37,22 @@ flowchart LR
 > Progetto personale e non ufficiale: non è affiliato a Jellyfin, Radarr, Sonarr, Prowlarr, Seerr o TMDB. Prima di usarlo leggi i [limiti noti](#limiti-noti) e l'[avviso sull'uso lecito](#uso-lecito).
 
 <p align="center"><img src="docs/img/animazione.gif" alt="Animazione di presentazione di Jellyfish" width="640"></p>
+
+## Che cosa sostituisce
+
+Jellyfish nasce per **evitare di avere tanti piccoli software da far comunicare fra loro**: ognuno da installare, aggiornare e proteggere, con il suo indirizzo, il suo accesso e le chiavi da copiare da uno all'altro.
+
+| Programma che avevi | Con Jellyfish |
+|---|---|
+| Jellyfin e la sua interfaccia web | **Sostituito**: è la base di Jellyfish, con un'interfaccia propria |
+| Seerr / Jellyseerr / Overseerr (richieste) | **Sostituito**: «Scopri» e le richieste sono dentro |
+| Radarr (film) | **Sostituito**: il suo motore gira dentro Jellyfish |
+| Sonarr (serie) | **Sostituito**: il suo motore gira dentro Jellyfish |
+| Prowlarr (fonti) | **Sostituito**: il suo motore gira dentro Jellyfish |
+| qBittorrent (scarica i file) | **Resta**: è un contenitore a parte, avviato dalla stessa installazione e comandato da Jellyfish |
+| FlareSolverr o Byparr (verifiche anti-bot) | **Resta**: Byparr è un contenitore a parte, usato da Jellyfish quando una fonte lo richiede |
+
+In tutto, al posto di una fila di programmi collegati a mano, ci sono tre contenitori, una sola pagina e un solo accesso. Funzioni di altri programmi non elencati (per esempio la ricerca dei sottotitoli di Bazarr) non sono incluse.
 
 ## Che cosa fa
 
