@@ -57,19 +57,6 @@ flowchart LR
 
 <img src="docs/img/tracker.jpg" alt="Fonti e richieste (illustrazione)" width="100%">
 
-### Schermate vere
-
-Titoli, trame, locandine, utenti e fonti sono inventati.
-
-![Pagina iniziale](docs/schermate/readme/01-home.png)
-
-| | |
-|---|---|
-| **Scheda di un film** ![Scheda di un film](docs/schermate/readme/02-film.png) | **Scheda di una serie** ![Scheda di una serie](docs/schermate/readme/03-serie.png) |
-| **Scopri** ![Scopri](docs/schermate/readme/04-scopri.png) | **Un titolo da richiedere** ![Titolo da richiedere](docs/schermate/readme/05-scheda-richiesta.png) |
-| **Gestione delle richieste** ![Gestione delle richieste](docs/schermate/readme/06-richieste.png) | **Download in corso** ![Download in corso](docs/schermate/readme/07-download.png) |
-| **Fonti** ![Fonti](docs/schermate/readme/08-acquisizione.png) | **Aggiungi dal catalogo** ![Aggiungi dal catalogo](docs/schermate/readme/09-catalogo.png) |
-| **Profili di qualità** ![Profili di qualità](docs/schermate/readme/10-qualita.png) | |
 
 ## Requisiti
 
