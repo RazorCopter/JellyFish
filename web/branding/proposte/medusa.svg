@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Jellyfish - Medusa</title>
+  <defs><linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="0" y1="52" x2="0" y2="96"><stop offset="0" stop-color="#ec36d6"/><stop offset="1" stop-color="#485cee"/></linearGradient><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="58"><stop offset="0" stop-color="#78f0ee"/><stop offset="1" stop-color="#1ab0d6"/></linearGradient><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#e8ffff"/><stop offset="1" stop-color="#e8ffff"/></linearGradient></defs>
+  <path d="M26 52 C20 57.7 20 65.3 26 71 C32 76.7 32 84.3 26 90" fill="none" stroke="url(#g0)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 52 C36 58.75 36 67.75 42 74.5 C48 81.25 48 90.25 42 97" fill="none" stroke="url(#g0)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 52 C52 58.75 52 67.75 58 74.5 C64 81.25 64 90.25 58 97" fill="none" stroke="url(#g0)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M74 52 C68 57.7 68 65.3 74 71 C80 76.7 80 84.3 74 90" fill="none" stroke="url(#g0)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11 46 C11 20 28 4 50 4 C72 4 89 20 89 46 C89 53 83 57 75 55 C69 60 61 60 56 56 C52 59 46 59 42 56 C37 60 30 60 25 55 C17 57 11 53 11 46 Z" fill="url(#g1)"/>
+  <path d="M23 33 C26 21 34 14 44 12" fill="none" stroke="url(#g2)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,64 @@
+diff --git a/src/NzbDrone.Common/Composition/AssemblyLoader.cs b/src/NzbDrone.Common/Composition/AssemblyLoader.cs
+index 0de175c82d..b861d25746 100644
+--- a/src/NzbDrone.Common/Composition/AssemblyLoader.cs
++++ b/src/NzbDrone.Common/Composition/AssemblyLoader.cs
+@@ -11,9 +11,17 @@ namespace NzbDrone.Common.Composition
+ {
+     public class AssemblyLoader
+     {
++        // Jellyfish: the engine may live in its own AssemblyLoadContext inside a host process,
++        // so neither the default context nor the process base directory can be assumed.
++        private static readonly AssemblyLoadContext EngineContext =
++            AssemblyLoadContext.GetLoadContext(typeof(AssemblyLoader).Assembly);
++
++        private static readonly string EngineFolder =
++            Path.GetDirectoryName(typeof(AssemblyLoader).Assembly.Location);
++
+         static AssemblyLoader()
+         {
+-            AppDomain.CurrentDomain.AssemblyResolve += new ResolveEventHandler(ContainerResolveEventHandler);
++            EngineContext.Resolving += ResolveFromEngineFolder;
+         }
+ 
+         public static IList<Assembly> Load(IList<string> assemblyNames)
+@@ -26,24 +34,18 @@ public static IList<Assembly> Load(IList<string> assemblyNames)
+             toRegisterResolver.AddRange(assemblyNames.Intersect(new[] { "Sonarr.Core" }));
+             RegisterNativeResolver(toRegisterResolver);
+ 
+-            var startupPath = AppDomain.CurrentDomain.BaseDirectory;
++            var startupPath = EngineFolder;
+ 
+             return toLoad
+-                .Select(x => AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(startupPath, $"{x}.dll")))
++                .Select(x => EngineContext.LoadFromAssemblyPath(Path.Combine(startupPath, $"{x}.dll")))
+                 .ToList();
+         }
+ 
+-        private static Assembly ContainerResolveEventHandler(object sender, ResolveEventArgs args)
++        private static Assembly ResolveFromEngineFolder(AssemblyLoadContext context, AssemblyName name)
+         {
+-            var resolver = new AssemblyDependencyResolver(args.RequestingAssembly.Location);
+-            var assemblyPath = resolver.ResolveAssemblyToPath(new AssemblyName(args.Name));
+-
+-            if (assemblyPath == null)
+-            {
+-                return null;
+-            }
++            var path = Path.Combine(EngineFolder, $"{name.Name}.dll");
+ 
+-            return AssemblyLoadContext.Default.LoadFromAssemblyPath(assemblyPath);
++            return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+         }
+ 
+         public static void RegisterNativeResolver(IEnumerable<string> assemblyNames)
+@@ -52,8 +54,8 @@ public static void RegisterNativeResolver(IEnumerable<string> assemblyNames)
+             {
+                 // This ensures we look for sqlite3 using libsqlite3.so.0 on Linux and not libsqlite3.so which
+                 // is less likely to exist.
+-                var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(
+-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"{name}.dll"));
++                var assembly = EngineContext.LoadFromAssemblyPath(
++                    Path.Combine(EngineFolder, $"{name}.dll"));
+ 
+                 try
+                 {

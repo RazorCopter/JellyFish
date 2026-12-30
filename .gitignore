@@ -1,0 +1,12 @@
+engines/
+.run/
+bin/
+obj/
+__pycache__/
+docker/.env
+docker/dati/
+docker/media/
+
+# Schermate delle prove nel browser: si rigenerano.
+docs/schermate/*
+!docs/schermate/readme/

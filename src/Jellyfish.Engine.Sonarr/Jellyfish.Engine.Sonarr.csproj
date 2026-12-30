@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Copies every dependency and writes the deps.json used by EngineLoadContext. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>disable</Nullable>
+    <_Sonarr>..\..\engines\sonarr\src</_Sonarr>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <Compile Include="..\Shared\Library\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The settings as the engine's own API reads and checks them: only these files, not its web host. -->
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Profiles\Quality\QualityProfileResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Profiles\Quality\QualityCutoffValidator.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Profiles\Quality\QualityItemsValidator.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Profiles\Delay\DelayProfileResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Qualities\QualityDefinitionResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Qualities\QualityDefinitionResourceValidator.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\CustomFormats\CustomFormatResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\CustomFormats\CustomFormatSpecificationSchema.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Config\NamingConfigResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Config\NamingExampleResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Api.V3\Config\MediaManagementConfigResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Http\REST\RestResource.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Http\ClientSchema\*.cs" LinkBase="Api" />
+    <Compile Include="$(_Sonarr)\Sonarr.Http\Validation\EmptyCollectionValidator.cs" LinkBase="Api" />
+    <Using Include="Sonarr.Api.V3.Profiles.Quality" />
+    <Using Include="Sonarr.Api.V3.Profiles.Delay" />
+    <Using Include="Sonarr.Api.V3.Qualities" />
+    <Using Include="Sonarr.Api.V3.CustomFormats" />
+    <Using Include="Sonarr.Api.V3.Config" />
+    <Using Include="Sonarr.Http.ClientSchema" />
+    <Using Include="Sonarr.Http.Validation" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Contracts is provided by the host context: never ship a second copy next to the engine. -->
+    <ProjectReference Include="..\Jellyfish.Contracts\Jellyfish.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(_Sonarr)\NzbDrone.Common\Sonarr.Common.csproj" />
+    <ProjectReference Include="$(_Sonarr)\NzbDrone.Core\Sonarr.Core.csproj" />
+    <ProjectReference Include="$(_Sonarr)\NzbDrone.Windows\Sonarr.Windows.csproj" />
+    <ProjectReference Include="$(_Sonarr)\NzbDrone.Mono\Sonarr.Mono.csproj" />
+    <PackageReference Include="DryIoc.Microsoft.DependencyInjection" Version="6.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+  </ItemGroup>
+</Project>

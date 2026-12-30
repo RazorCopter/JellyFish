@@ -1,0 +1,13 @@
+diff --git a/src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs b/src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs
+index bfe2c2a69..e338675bc 100644
+--- a/src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs
++++ b/src/NzbDrone.Core/MediaFiles/MediaInfo/VideoFileInfoReader.cs
+@@ -37,7 +37,7 @@ public VideoFileInfoReader(IDiskProvider diskProvider, Logger logger)
+             _logger = logger;
+ 
+             // We bundle ffprobe for all platforms
+-            GlobalFFOptions.Configure(options => options.BinaryFolder = AppDomain.CurrentDomain.BaseDirectory);
++            GlobalFFOptions.Configure(options => options.BinaryFolder = System.IO.Path.GetDirectoryName(typeof(VideoFileInfoReader).Assembly.Location));
+         }
+ 
+         public MediaInfoModel GetMediaInfo(string filename)

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Jellyfish.Contracts\Jellyfish.Contracts.csproj" />
+  </ItemGroup>
+</Project>

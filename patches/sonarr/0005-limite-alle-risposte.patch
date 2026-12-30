@@ -1,0 +1,44 @@
+diff --git a/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs b/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
+index 1a2750e27e..c4ec9f792f 100644
+--- a/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
++++ b/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
+@@ -116,7 +116,7 @@ public async Task<HttpResponse> GetResponseAsync(HttpRequest request, CookieCont
+                     }
+                     else
+                     {
+-                        data = await responseMessage.Content.ReadAsByteArrayAsync(cts.Token);
++                        data = await ReadLimitedAsync(responseMessage.Content, cts.Token);
+                     }
+                 }
+                 catch (Exception ex)
+@@ -136,6 +136,30 @@ public async Task<HttpResponse> GetResponseAsync(HttpRequest request, CookieCont
+             }
+         }
+ 
++        // Jellyfish: the engines run inside the media server, so a huge answer must not exhaust its memory.
++        private const int MaxResponseBytes = 50 * 1024 * 1024;
++
++        private static async Task<byte[]> ReadLimitedAsync(HttpContent content, CancellationToken cancellationToken)
++        {
++            // Counted after decompression, whatever length the server declares.
++            using var source = await content.ReadAsStreamAsync(cancellationToken);
++            using var target = new System.IO.MemoryStream();
++            var buffer = new byte[81920];
++            int read;
++
++            while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
++            {
++                if (target.Length + read > MaxResponseBytes)
++                {
++                    throw new System.IO.IOException($"Response larger than {MaxResponseBytes} bytes");
++                }
++
++                target.Write(buffer, 0, read);
++            }
++
++            return target.ToArray();
++        }
++
+         protected virtual System.Net.Http.HttpClient GetClient(HttpUri uri)
+         {
+             var proxySettings = _proxySettingsProvider.GetProxySettings(uri);

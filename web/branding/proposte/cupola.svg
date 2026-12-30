@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Jellyfish - Cupola</title>
+  <defs><linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#22d3be"/><stop offset="1" stop-color="#0d8a80"/></linearGradient></defs>
+  <path d="M8 52 C8 22 26 6 50 6 C74 6 92 22 92 52 C92 58 88 60 82 60 L18 60 C12 60 8 58 8 52 Z" fill="url(#g0)"/>
+  <path d="M27 70 C21 75.75 21 75.75 27 81.5 C33 87.25 33 87.25 27 93" fill="none" stroke="url(#g0)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 70 C44 75.75 44 75.75 50 81.5 C56 87.25 56 87.25 50 93" fill="none" stroke="url(#g0)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M73 70 C67 75.75 67 75.75 73 81.5 C79 87.25 79 87.25 73 93" fill="none" stroke="url(#g0)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

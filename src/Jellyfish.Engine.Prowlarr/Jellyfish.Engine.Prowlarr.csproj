@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Copies every dependency and writes the deps.json used by EngineLoadContext. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>disable</Nullable>
+    <_Prowlarr>..\..\engines\prowlarr\src</_Prowlarr>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <!-- The fields of the settings as the engine's own API reads them: only these files, not its web host. -->
+    <Compile Include="$(_Prowlarr)\Prowlarr.Http\ClientSchema\*.cs" LinkBase="Api" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Contracts is provided by the host context: never ship a second copy next to the engine. -->
+    <ProjectReference Include="..\Jellyfish.Contracts\Jellyfish.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(_Prowlarr)\NzbDrone.Common\Prowlarr.Common.csproj" />
+    <ProjectReference Include="$(_Prowlarr)\NzbDrone.Core\Prowlarr.Core.csproj" />
+    <ProjectReference Include="$(_Prowlarr)\NzbDrone.Windows\Prowlarr.Windows.csproj" />
+    <ProjectReference Include="$(_Prowlarr)\NzbDrone.Mono\Prowlarr.Mono.csproj" />
+    <PackageReference Include="DryIoc.Microsoft.DependencyInjection" Version="6.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+  </ItemGroup>
+</Project>

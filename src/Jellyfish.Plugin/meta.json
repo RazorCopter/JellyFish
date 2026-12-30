@@ -1,0 +1,13 @@
+{
+  "guid": "b7a1c3e4-5d2f-4a8b-9c61-2f0e8d4a7b95",
+  "name": "Jellyfish",
+  "version": "0.1.0.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": [
+    "Jellyfish.Contracts.dll",
+    "Jellyfish.Host.dll",
+    "Jellyfish.Plugin.dll"
+  ]
+}

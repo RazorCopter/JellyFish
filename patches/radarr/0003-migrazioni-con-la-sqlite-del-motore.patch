@@ -1,0 +1,45 @@
+diff --git a/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs b/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
+index f8753cf97..1fa2c175a 100644
+--- a/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
++++ b/src/NzbDrone.Core/Datastore/Migration/Framework/MigrationController.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Data.Common;
+ using System.Diagnostics;
+ using System.Reflection;
+ using FluentMigrator;
+@@ -6,6 +7,7 @@
+ using FluentMigrator.Runner.Generators;
+ using FluentMigrator.Runner.Initialization;
+ using FluentMigrator.Runner.Processors;
++using FluentMigrator.Runner.Processors.SQLite;
+ using Microsoft.Extensions.DependencyInjection;
+ using NLog;
+ using NLog.Extensions.Logging;
+@@ -64,6 +66,7 @@ public void Migrate(string connectionString, MigrationContext migrationContext,
+                 {
+                     cfg.GeneratorId = db;
+                 })
++                .AddScoped<SQLiteDbFactory>(provider => new EngineSQLiteDbFactory(provider))
+                 .BuildServiceProvider();
+ 
+             using (var scope = serviceProvider.CreateScope())
+@@ -89,6 +92,18 @@ public void Migrate(string connectionString, MigrationContext migrationContext,
+             _logger.Debug("Took: {0}", sw.Elapsed);
+         }
+ 
++        // Jellyfish: FluentMigrator looks SQLite providers up among all the assemblies of the process and would
++        // pick the host's Microsoft.Data.Sqlite, which rejects this connection string.
++        private sealed class EngineSQLiteDbFactory : SQLiteDbFactory
++        {
++            public EngineSQLiteDbFactory(IServiceProvider serviceProvider)
++                : base(serviceProvider)
++            {
++            }
++
++            protected override DbProviderFactory CreateFactory() => System.Data.SQLite.SQLiteFactory.Instance;
++        }
++
+         private static string GetLoggableConnectionString(string connectionString, DatabaseType databaseType)
+         {
+             if (databaseType != DatabaseType.PostgreSQL)

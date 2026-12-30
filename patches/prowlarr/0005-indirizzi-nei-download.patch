@@ -1,0 +1,188 @@
+diff --git a/src/NzbDrone.Common/Extensions/IpAddressExtensions.cs b/src/NzbDrone.Common/Extensions/IpAddressExtensions.cs
+index cbc1f5f83..f25660b19 100644
+--- a/src/NzbDrone.Common/Extensions/IpAddressExtensions.cs
++++ b/src/NzbDrone.Common/Extensions/IpAddressExtensions.cs
+@@ -36,6 +36,20 @@ public static bool IsLocalAddress(this IPAddress ipAddress)
+             return false;
+         }
+ 
++        // Jellyfish: every address that a release must not make the server call.
++        public static bool IsServerNetwork(this IPAddress ipAddress)
++        {
++            if (ipAddress.IsIPv4MappedToIPv6)
++            {
++                ipAddress = ipAddress.MapToIPv4();
++            }
++
++            return ipAddress.IsLocalAddress() ||
++                   ipAddress.IsCgnatIpAddress() ||
++                   ipAddress.Equals(IPAddress.IPv6Any) ||
++                   (ipAddress.AddressFamily == AddressFamily.InterNetwork && ipAddress.GetAddressBytes()[0] == 0);
++        }
++
+         private static bool IsLocalIPv4(byte[] ipv4Bytes)
+         {
+             // Link local (no IP assigned by DHCP): 169.254.0.0 to 169.254.255.255 (169.254.0.0/16)
+diff --git a/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs b/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
+index 130cb7536..c750d14f3 100644
+--- a/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
++++ b/src/NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs
+@@ -102,7 +102,7 @@ public async Task<HttpResponse> GetResponseAsync(HttpRequest request, CookieCont
+                 AddRequestHeaders(requestMessage, request.Headers);
+             }
+ 
+-            var httpClient = GetClient(request.Url, request.ProxySettings);
++            var httpClient = request.RefuseLocalNetwork ? GetOutsideClient(request) : GetClient(request.Url, request.ProxySettings);
+ 
+             var sw = new Stopwatch();
+ 
+@@ -158,6 +158,10 @@ public async Task<HttpResponse> GetResponseAsync(HttpRequest request, CookieCont
+                     return new HttpResponse(request, new HttpHeader(headers), cookieCollection, data, sw.ElapsedMilliseconds, responseMessage.StatusCode, responseMessage.Version);
+                 }
+             }
++            catch (HttpRequestException ex) when (request.RefuseLocalNetwork && ex.InnerException is WebException refused)
++            {
++                throw new WebException(refused.Message, ex);
++            }
+             catch (OperationCanceledException ex) when (cts.IsCancellationRequested)
+             {
+                 throw new WebException("Http request timed out", ex, WebExceptionStatus.Timeout, null);
+@@ -197,7 +201,7 @@ protected virtual System.Net.Http.HttpClient GetClient(HttpUri uri, HttpProxySet
+             return _httpClientCache.Get(key, () => CreateHttpClient(proxySettings));
+         }
+ 
+-        protected virtual System.Net.Http.HttpClient CreateHttpClient(HttpProxySettings proxySettings)
++        protected virtual System.Net.Http.HttpClient CreateHttpClient(HttpProxySettings proxySettings, Func<SocketsHttpConnectionContext, CancellationToken, ValueTask<System.IO.Stream>> connect = null)
+         {
+             var handler = new SocketsHttpHandler()
+             {
+@@ -207,7 +211,7 @@ protected virtual System.Net.Http.HttpClient CreateHttpClient(HttpProxySettings
+                 Credentials = GetCredentialCache(),
+                 PreAuthenticate = true,
+                 MaxConnectionsPerServer = 12,
+-                ConnectCallback = Socket.OSSupportsIPv6 ? _httpHappyEyeballs.OnConnect : null,
++                ConnectCallback = connect != null ? connect : Socket.OSSupportsIPv6 ? _httpHappyEyeballs.OnConnect : null,
+                 PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+                 SslOptions = new SslClientAuthenticationOptions
+                 {
+@@ -230,6 +234,18 @@ protected virtual System.Net.Http.HttpClient CreateHttpClient(HttpProxySettings
+             return client;
+         }
+ 
++        // Jellyfish: its own connections, never shared with the ones opened without the check.
++        // Behind a proxy the names are resolved by the proxy: there is no address to check here.
++        private System.Net.Http.HttpClient GetOutsideClient(HttpRequest request)
++        {
++            if ((request.ProxySettings ?? _proxySettingsProvider.GetProxySettings(request.Url)) != null)
++            {
++                return GetClient(request.Url, request.ProxySettings);
++            }
++
++            return _httpClientCache.Get(NO_PROXY_KEY + "-outside", () => CreateHttpClient(null, _httpHappyEyeballs.OnConnectOutside));
++        }
++
+         protected virtual void AddRequestHeaders(HttpRequestMessage webRequest, HttpHeader headers)
+         {
+             foreach (var header in headers)
+diff --git a/src/NzbDrone.Common/Http/HappyEyeballs/HttpHappyEyeballs.cs b/src/NzbDrone.Common/Http/HappyEyeballs/HttpHappyEyeballs.cs
+index 32a792c8a..9d4bf61bd 100644
+--- a/src/NzbDrone.Common/Http/HappyEyeballs/HttpHappyEyeballs.cs
++++ b/src/NzbDrone.Common/Http/HappyEyeballs/HttpHappyEyeballs.cs
+@@ -21,7 +21,14 @@ public HttpHappyEyeballs(Logger logger)
+         _logger = logger;
+     }
+ 
+-    public async ValueTask<Stream> OnConnect(SocketsHttpConnectionContext context, CancellationToken cancellationToken = default)
++    public ValueTask<Stream> OnConnect(SocketsHttpConnectionContext context, CancellationToken cancellationToken = default)
++        => Connect(context, false, cancellationToken);
++
++    // Jellyfish: refuses the server's own network, on the very addresses it then connects to.
++    public ValueTask<Stream> OnConnectOutside(SocketsHttpConnectionContext context, CancellationToken cancellationToken = default)
++        => Connect(context, true, cancellationToken);
++
++    private async ValueTask<Stream> Connect(SocketsHttpConnectionContext context, bool refuseLocalNetwork, CancellationToken cancellationToken)
+     {
+         var endPoint = context.DnsEndPoint;
+         var resolvedAddresses = await Dns.GetHostAddressesAsync(endPoint.Host, endPoint.AddressFamily, cancellationToken).ConfigureAwait(false);
+@@ -33,6 +40,11 @@ public async ValueTask<Stream> OnConnect(SocketsHttpConnectionContext context, C
+                 WebExceptionStatus.NameResolutionFailure);
+         }
+ 
++        if (refuseLocalNetwork && Array.Exists(resolvedAddresses, a => a.IsServerNetwork()))
++        {
++            throw new WebException($"Download refused: '{endPoint.Host}' is an address of the local network");
++        }
++
+         var happyEyeballs = CreateHappyEyeballs(endPoint);
+         var socket = await happyEyeballs.Connect(resolvedAddresses, cancellationToken).ConfigureAwait(false);
+         _logger.Trace("Successfully connected to {0} for host {1}", socket.RemoteEndPoint, endPoint.HostPort());
+diff --git a/src/NzbDrone.Common/Http/HttpRequest.cs b/src/NzbDrone.Common/Http/HttpRequest.cs
+index 779774a24..6c1adc35f 100644
+--- a/src/NzbDrone.Common/Http/HttpRequest.cs
++++ b/src/NzbDrone.Common/Http/HttpRequest.cs
+@@ -56,6 +56,9 @@ public HttpRequest(string url, HttpAccept httpAccept = null)
+         public TimeSpan RateLimit { get; set; }
+         public Stream ResponseStream { get; set; }
+ 
++        // Jellyfish: for addresses found in a release. Checked on the address really used, so a second DNS answer changes nothing.
++        public bool RefuseLocalNetwork { get; set; }
++
+         public override string ToString()
+         {
+             return ToString();
+diff --git a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs
+index 863307cfd..c2e627789 100644
+--- a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs
++++ b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs
+@@ -224,6 +224,34 @@ public override Task<IndexerPageableQueryResult> Fetch(BasicSearchCriteria searc
+             return FetchReleases(g => SetCookieFunctions(g).GetSearchRequests(searchCriteria), searchCriteria);
+         }
+ 
++        // Jellyfish: a release must not make the server call addresses of its own network.
++        // The indexer's own host and port stay allowed, wherever they are.
++        private async Task EnsureDownloadAllowed(HttpRequest request)
++        {
++            var target = (Uri)request.Url;
++            request.RefuseLocalNetwork = false;
++
++            if (target.Scheme != Uri.UriSchemeHttp && target.Scheme != Uri.UriSchemeHttps)
++            {
++                throw new WebException($"Download refused: scheme '{target.Scheme}' is not allowed");
++            }
++
++            if (Definition?.Settings is IIndexerSettings settings &&
++                Uri.TryCreate(settings.BaseUrl, UriKind.Absolute, out var own) &&
++                string.Equals(own.Authority, target.Authority, StringComparison.OrdinalIgnoreCase))
++            {
++                return;
++            }
++
++            // The connection checks again the address it uses. This first look also covers a proxy, FlareSolverr included.
++            request.RefuseLocalNetwork = true;
++            var addresses = await System.Net.Dns.GetHostAddressesAsync(target.DnsSafeHost);
++            if (addresses.Any(a => a.IsServerNetwork()))
++            {
++                throw new WebException($"Download refused: '{target.Host}' is an address of the local network");
++            }
++        }
++
+         public override async Task<IndexerDownloadResponse> Download(Uri link)
+         {
+             Cookies = GetCookies();
+@@ -236,6 +264,8 @@ public override async Task<IndexerDownloadResponse> Download(Uri link)
+                 return new IndexerDownloadResponse(Encoding.UTF8.GetBytes(request.Url.FullUri));
+             }
+ 
++            await EnsureDownloadAllowed(request);
++
+             if (request.RateLimit < RateLimit)
+             {
+                 request.RateLimit = RateLimit;
+@@ -275,6 +305,7 @@ or HttpStatusCode.TemporaryRedirect
+                         }
+ 
+                         request.Url = new HttpUri(redirectUrl);
++                        await EnsureDownloadAllowed(request);
+                         autoRedirectChain.Add(request.Url.ToString());
+ 
+                         if (autoRedirectChain.Count > MaxRedirects)

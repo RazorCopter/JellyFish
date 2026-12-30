@@ -1,0 +1,67 @@
+diff --git a/src/NzbDrone.Core/Download/TorrentClientBase.cs b/src/NzbDrone.Core/Download/TorrentClientBase.cs
+index fe3879e74a..fcf2bce3e6 100644
+--- a/src/NzbDrone.Core/Download/TorrentClientBase.cs
++++ b/src/NzbDrone.Core/Download/TorrentClientBase.cs
+@@ -140,6 +140,30 @@ private async Task<string> DownloadFromWebUrl(RemoteEpisode remoteEpisode, IInde
+         {
+             byte[] torrentFile = null;
+ 
++            // Jellyfish: an indexer may fetch the file itself, e.g. with credentials that only it holds.
++            if (indexer is ITorrentContentSource source)
++            {
++                TorrentContent content;
++                try
++                {
++                    content = await source.GetTorrentAsync(torrentUrl).ConfigureAwait(false);
++                }
++                catch (Exception e)
++                {
++                    throw new ReleaseUnavailableException(remoteEpisode.Release, "Downloading torrent failed", e);
++                }
++
++                if (content?.Magnet != null)
++                {
++                    return DownloadFromMagnetUrl(remoteEpisode, indexer, content.Magnet);
++                }
++
++                if (content?.File != null)
++                {
++                    return AddTorrentContent(remoteEpisode, indexer, content.File);
++                }
++            }
++
+             try
+             {
+                 var request = indexer?.GetDownloadRequest(torrentUrl) ?? new HttpRequest(torrentUrl);
+@@ -204,6 +228,11 @@ private async Task<string> DownloadFromWebUrl(RemoteEpisode remoteEpisode, IInde
+                 throw new ReleaseDownloadException(remoteEpisode.Release, "Downloading torrent failed", ex);
+             }
+ 
++            return AddTorrentContent(remoteEpisode, indexer, torrentFile);
++        }
++
++        private string AddTorrentContent(RemoteEpisode remoteEpisode, IIndexer indexer, byte[] torrentFile)
++        {
+             var filename = string.Format("{0}.torrent", FileNameBuilder.CleanFileName(remoteEpisode.Release.Title));
+             var hash = _torrentFileInfoReader.GetHashFromTorrentFile(torrentFile);
+ 
+diff --git a/src/NzbDrone.Core/Indexers/ITorrentContentSource.cs b/src/NzbDrone.Core/Indexers/ITorrentContentSource.cs
+new file mode 100644
+index 0000000000..567621c5a0
+--- /dev/null
++++ b/src/NzbDrone.Core/Indexers/ITorrentContentSource.cs
+@@ -0,0 +1,14 @@
++using System.Threading.Tasks;
++
++namespace NzbDrone.Core.Indexers
++{
++    // Jellyfish: implemented by indexers that provide the .torrent file themselves.
++    public interface ITorrentContentSource
++    {
++        // Returns null when the link is not one of its own.
++        Task<TorrentContent> GetTorrentAsync(string link);
++    }
++
++    // A download link leads to a .torrent file or to a magnet link.
++    public record TorrentContent(byte[] File, string Magnet);
++}

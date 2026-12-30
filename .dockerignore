@@ -1,0 +1,16 @@
+# Nell'immagine entra solo cio' che serve a compilare: niente documenti, prove, dati, motori gia' presi o .env.
+*
+!Directory.Build.props
+!global.json
+!LICENSE
+!docker/avvio.sh
+!docker/compila-plugin.sh
+!docker/LICENZE.md
+!patches
+!src
+!tools/prepara-motori.sh
+!web
+**/bin
+**/obj
+web/node_modules
+web/dist

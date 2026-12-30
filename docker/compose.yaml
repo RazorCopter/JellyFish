@@ -1,0 +1,52 @@
+# Jellyfish per un'installazione nuova. Istruzioni in LEGGIMI.md; le impostazioni stanno in .env (vedi .env.example).
+name: jellyfish
+
+services:
+  jellyfin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: jellyfish:0.1.0
+    user: "${PUID:?manca in .env}:${PGID:?manca in .env}"
+    ports:
+      - "${PORTA:-8096}:8096"
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+    volumes:
+      - ${DATI:?manca in .env}/jellyfin:/config
+      - ${DATI}/cache:/cache
+      - ${MEDIA:?manca in .env}:/media
+    # Conversione dei video con la scheda grafica Intel o AMD: togliere i commenti e mettere il numero del gruppo che
+    # possiede /dev/dri/renderD128 (stat -c %g /dev/dri/renderD128).
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add: ["993"]
+    # I motori chiudono le loro basi di dati quando Jellyfin si ferma: con meno tempo verrebbero interrotti a meta'.
+    stop_grace_period: 1m
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.2@sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ:-Europe/Rome}
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: ${PORTA_TORRENT:-6881}
+    ports:
+      - "${QBITTORRENT_INDIRIZZO:-127.0.0.1}:8080:8080"
+      - "${PORTA_TORRENT:-6881}:${PORTA_TORRENT:-6881}"
+      - "${PORTA_TORRENT:-6881}:${PORTA_TORRENT:-6881}/udp"
+    volumes:
+      - ${DATI}/qbittorrent:/config
+      - ${MEDIA}/download:/downloads
+    restart: unless-stopped
+
+  # Supera le verifiche anti-bot dei siti. Lo usa solo Jellyfish: nessuna porta verso l'esterno.
+  byparr:
+    image: ghcr.io/thephaseless/byparr:3.1.1@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+    shm_size: 1g
+    mem_limit: 2g
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" ExcludeAssets="runtime" />
+    <!-- La versione che Jellyfin 12.4 carica: a runtime si usa la sua. -->
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.14" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Jellyfish.Contracts\Jellyfish.Contracts.csproj" />
+    <ProjectReference Include="..\Jellyfish.Host\Jellyfish.Host.csproj" />
+    <Compile Include="..\Shared\ProcessWide.cs" LinkBase="Shared" />
+    <None Include="meta.json" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="Jellyfish.Checks" />
+  </ItemGroup>
+</Project>

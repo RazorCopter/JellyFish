@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Jellyfish - Gancio J</title>
+  <defs><linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#fab834"/><stop offset="1" stop-color="#e46a12"/></linearGradient></defs>
+  <path d="M10 44 C10 20 28 6 50 6 C72 6 90 20 90 44 C90 50 86 51 80 51 L20 51 C14 51 10 50 10 44 Z" fill="url(#g0)"/>
+  <path d="M62 48 L62 72 C62 98 26 98 24 76" fill="none" stroke="url(#g0)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

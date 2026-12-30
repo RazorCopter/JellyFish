@@ -1,0 +1,14 @@
+diff --git a/src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs b/src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs
+index 84b6978788..60c0a5ff09 100644
+--- a/src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs
++++ b/src/NzbDrone.Core/Messaging/Commands/CommandExecutor.cs
+@@ -129,7 +129,8 @@ public void Handle(ApplicationStartedEvent message)
+ 
+             for (var i = 0; i < THREAD_LIMIT; i++)
+             {
+-                var thread = new Thread(ExecuteCommands);
++                // Jellyfish: a command that waits for a service must not keep the closed server alive.
++                var thread = new Thread(ExecuteCommands) { IsBackground = true };
+                 thread.Start();
+             }
+         }

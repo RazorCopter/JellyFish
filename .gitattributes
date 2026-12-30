@@ -1,0 +1,4 @@
+*.patch -text
+# Girano su Linux anche quando il repository e' stato preso da Windows.
+docker/* text eol=lf
+tools/prepara-motori.sh text eol=lf
