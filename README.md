@@ -1,28 +1,55 @@
-# Jellyfish
+<div align="center">
 
-Un solo server di casa per guardare film e serie, cercarli, richiederli e scaricarli.
+<img src="web/src/assets/branding/banner-dark.png" alt="Jellyfish" width="360">
 
-Jellyfish è [Jellyfin](https://jellyfin.org) 12.4 con un plugin che porta al suo interno i motori di Radarr (film), Sonarr (serie) e Prowlarr (fonti), le richieste degli utenti nello stile di Seerr e un'interfaccia propria. Invece di cinque programmi, cinque pagine e cinque accessi ce n'è uno: chi guarda e chi amministra usano lo stesso indirizzo e lo stesso account. Il server resta compatibile con le API di Jellyfin.
+### Il media center di casa che cerca, richiede e scarica da sé
 
-Restano programmi a parte, già previsti nell'installazione, solo **qBittorrent** (scarica) e **Byparr** (supera le verifiche anti-bot di alcuni siti).
+Guardare, chiedere e scaricare film e serie da **un solo server, un solo indirizzo, un solo accesso**.
+
+![Licenza GPL-3.0](https://img.shields.io/badge/licenza-GPL--3.0-blue) ![Jellyfin 12.4](https://img.shields.io/badge/Jellyfin-12.4-00a4dc) ![Docker](https://img.shields.io/badge/Docker-compose-2496ed) ![Linux x64](https://img.shields.io/badge/Linux-x64-444)
+
+[Finalità](#finalità) · [Funzioni](#che-cosa-fa) · [Schermate](#schermate) · [Requisiti](#requisiti) · [Installazione](#installazione-passo-passo) · [Primo avvio](#primo-avvio) · [Limiti](#limiti-noti) · [Licenze](#crediti-e-licenze)
+
+<img src="docs/schermate/readme/01-home.png" alt="Pagina iniziale di Jellyfish" width="900">
+
+<sub>Titoli, trame, locandine, utenti e fonti di queste schermate sono inventati.</sub>
+
+</div>
+
+## Finalità
+
+Chi si fa un server multimediale di solito mette insieme Jellyfin per guardare, Seerr per le richieste, Radarr e Sonarr per film e serie, Prowlarr per le fonti: cinque programmi, cinque pagine, cinque accessi e impostazioni da tenere allineate. **Jellyfish li riunisce in uno.**
+
+È [Jellyfin](https://jellyfin.org) 12.4 con un plugin che porta al suo interno i motori di Radarr, Sonarr e Prowlarr, le richieste degli utenti nello stile di Seerr e un'interfaccia propria. Restano a parte, già previsti nell'installazione, solo **qBittorrent** (scarica) e **Byparr** (supera le verifiche anti-bot di alcuni siti).
+
+```mermaid
+flowchart LR
+    U([Utenti e TV]) --> J
+    subgraph J[Jellyfish]
+        direction TB
+        P[Libreria e riproduzione] --- R[Scopri e richieste]
+        R --- M[Film, serie e fonti]
+    end
+    M --> Q[qBittorrent]
+    M --> B[Byparr]
+    Q --> D[(Film e serie)]
+    D --> P
+```
 
 > Progetto personale e non ufficiale: non è affiliato a Jellyfin, Radarr, Sonarr, Prowlarr, Seerr o TMDB. Prima di usarlo leggi i [limiti noti](#limiti-noti) e l'[avviso sull'uso lecito](#uso-lecito).
 
-![Pagina iniziale](docs/schermate/readme/01-home.png)
-
-*Titoli, trame, locandine, utenti e fonti di tutte le schermate sono inventati.*
-
 ## Che cosa fa
 
-- **Libreria e riproduzione**: tutto ciò che fa Jellyfin (utenti, controllo parentale, conversione dei video, sottotitoli, ripresa da dove si era rimasti).
-- **Scopri**: tendenze, titoli popolari e in arrivo, generi, filtri, lista personale; su ogni locandina si vede se il titolo c'è già, è in arrivo o si può richiedere.
-- **Richieste**: gli utenti chiedono un film o una stagione, l'amministratore approva o rifiuta. Per ogni utente si possono fissare limiti o l'approvazione automatica.
-- **Ricerca e download automatici**: la versione migliore secondo i profili di qualità, inviata a qBittorrent, poi rinominata e aggiunta alla libreria. Si può anche scegliere la versione a mano.
-- **Fonti**: si aggiungono dal catalogo di Prowlarr o con un indirizzo Torznab; si modificano, provano, spengono ed eliminano dalla stessa pagina.
-- **Impostazioni in un solo pannello**: qualità, formati personalizzati, nomi dei file, dimensioni, ritardi.
-- **Notifiche su Telegram** per le richieste.
-- **Copie automatiche** giornaliere delle basi di dati dei moduli.
-- **Importazione** da Radarr, Sonarr, Prowlarr e Seerr già in uso (per ora senza una pagina: vedi i limiti).
+| | |
+|---|---|
+| 🎬 **Guardare** | Tutto ciò che fa Jellyfin: utenti, controllo parentale, conversione dei video, sottotitoli, ripresa. |
+| 🔎 **Scopri** | Tendenze, popolari e in arrivo, generi, filtri, lista personale; si vede subito cosa c'è già. |
+| 🙋 **Richieste** | Gli utenti chiedono un film o una stagione; approvi, rifiuti o approvi in automatico, con limiti per utente. |
+| ⬇️ **Download automatici** | La versione migliore secondo i profili di qualità, a qBittorrent, poi rinominata e messa in libreria. |
+| 🧭 **Fonti** | Dal catalogo di Prowlarr o con un indirizzo Torznab: aggiungi, modifica, prova, spegni, elimina. |
+| ⚙️ **Un solo pannello** | Qualità, formati personalizzati, nomi dei file, dimensioni, ritardi. |
+| 🔔 **Notifiche** | Avvisi su Telegram per le richieste. |
+| 💾 **Copie** | Copia giornaliera delle basi di dati dei moduli. |
 
 ## Schermate
 
@@ -42,46 +69,84 @@ Restano programmi a parte, già previsti nell'installazione, solo **qBittorrent*
 - **Rete**: la prima compilazione scarica immagini Docker, pacchetti e i sorgenti dei motori. Durante l'uso il server contatta TMDB, i servizi di metadati di Radarr e Sonarr, l'elenco delle definizioni di Prowlarr, le fonti che configuri e, se lo accendi, Telegram.
 - Facoltativa: una scheda grafica Intel o AMD per convertire i video.
 
-## Installazione
+## Installazione passo passo
 
-La guida completa, con la soluzione dei problemi, è in **[docker/LEGGIMI.md](docker/LEGGIMI.md)**. In breve, dalla cartella di Jellyfish (archivio estratto o repository clonato):
+L'immagine si compila sul tuo server. La procedura con Docker è stata provata da zero (Docker Desktop, ambiente Linux x64): compilazione, procedura iniziale, moduli attivi e riavvio.
+
+### 1. Prepara il server
+
+Installa [Docker Engine con Compose](https://docs.docker.com/engine/install/) e git, poi controlla:
 
 ```bash
-# cartelle per dati e video: qui /srv/jellyfish, ma va bene qualsiasi posto
-sudo mkdir -p /srv/jellyfish/dati/{jellyfin,cache,qbittorrent} /srv/jellyfish/media/{film,serie,download}
-sudo chown -R "$(id -u):$(id -g)" /srv/jellyfish
-
-cd docker
-cp .env.example .env
-nano .env                       # adattare utente, cartelle e porte
-docker compose up -d --build    # la prima volta compila tutto: ci vuole un po'
+docker --version && docker compose version && git --version
 ```
 
-In `.env`:
+### 2. Scarica Jellyfish
 
-- `PUID` e `PGID`: il proprietario delle cartelle (li dicono `id -u` e `id -g`);
-- `DATI`: impostazioni e basi di dati, nell'esempio `/srv/jellyfish/dati`;
-- `MEDIA`: film, serie e download insieme, nell'esempio `/srv/jellyfish/media`; stando nella stessa cartella, un file scaricato può entrare in libreria senza essere copiato;
-- le porte, se quelle iniziali sono occupate.
+```bash
+git clone https://github.com/RazorCopter/JellyFish.git jellyfish
+cd jellyfish
+```
+
+### 3. Crea le cartelle
+
+Qui `/srv/jellyfish`, ma va bene qualsiasi posto su un disco locale.
+
+```bash
+sudo mkdir -p /srv/jellyfish/dati/{jellyfin,cache,qbittorrent} /srv/jellyfish/media/{film,serie,download}
+sudo chown -R "$(id -u):$(id -g)" /srv/jellyfish
+```
+
+### 4. Imposta `.env`
+
+```bash
+cd docker
+cp .env.example .env
+nano .env
+```
+
+| Voce | Cosa mettere |
+|---|---|
+| `PUID`, `PGID` | i numeri detti da `id -u` e `id -g` |
+| `TZ` | il fuso orario, per esempio `Europe/Rome` |
+| `DATI` | impostazioni e basi di dati, per esempio `/srv/jellyfish/dati` |
+| `MEDIA` | film, serie e download insieme, per esempio `/srv/jellyfish/media`: così un file scaricato entra in libreria senza essere copiato |
+| `PORTA`, `PORTA_TORRENT` | da cambiare solo se 8096 o 6881 sono occupate |
+
+### 5. Compila e accendi
+
+```bash
+docker compose up -d --build
+docker compose logs -f jellyfin      # Ctrl-C per uscire
+```
+
+La prima volta scarica immagini, pacchetti e sorgenti dei motori: serve un po' di pazienza. La guida estesa, con la soluzione dei problemi, è in **[docker/LEGGIMI.md](docker/LEGGIMI.md)**.
 
 ## Primo avvio
 
-1. **Procedura iniziale di Jellyfin**. Apri `http://indirizzo-del-server:8096`, scegli la lingua e crea l'amministratore con una password robusta. Fallo subito: finché non è completata, chiunque raggiunga la pagina può farlo al posto tuo.
-2. **Librerie**. Aggiungi una libreria Film e una Serie, sulle cartelle dentro `/media` (per esempio `/media/film` e `/media/serie`).
-3. **Client di download**. qBittorrent al primo avvio scrive una password provvisoria nel suo registro (`docker compose logs qbittorrent`): entra nella sua pagina e cambiala. Poi in *Pannello di controllo › Download* indica:
-   - server `qbittorrent`, porta `8080`, utente e password;
-   - le stesse cartelle delle librerie per film e serie;
-   - il percorso `/downloads` nel client, che su questo server è `/media/download`.
-4. **Fonti**. In *Pannello di controllo › Acquisizione* scegli «Aggiungi dal catalogo», oppure inserisci un indirizzo Torznab con la sua chiave, e premi «Prova». Se una fonte ha una verifica anti-bot, aggiungi prima il risolutore con l'indirizzo `http://byparr:8191`.
-5. **Qualità**. In *Qualità* scegli il profilo delle nuove richieste.
-6. **Utenti**. Creali in *Utenti*; permessi e limiti delle richieste sono in *Richieste*.
+1. **Amministratore.** Apri `http://indirizzo-del-server:8096` **subito**, scegli la lingua e crea l'utente con una password robusta: finché la procedura non è finita, chi raggiunge la pagina può farlo al posto tuo.
+2. **Librerie.** Aggiungi Film su `/media/film` e Serie su `/media/serie`.
+3. **qBittorrent.** La password provvisoria dell'utente `admin` è in `docker compose logs qbittorrent`. Apri `http://localhost:8080` dal server (da un altro computer: vedi `QBITTORRENT_INDIRIZZO` in `.env`), cambiala e controlla che la cartella dei download sia `/downloads`.
+4. **Collega il client**: *Pannello di controllo › Download*, poi **Salva**.
 
-Non esporre la porta direttamente su Internet: da fuori casa usa una VPN o un proxy con HTTPS. La pagina di qBittorrent si apre solo dal server stesso, se non cambi `.env`.
+   | Campo | Valore |
+   |---|---|
+   | Server, porta | `qbittorrent`, `8080` |
+   | Utente, password | quelli di qBittorrent |
+   | Categorie di film e serie | `film`, `serie` |
+   | Cartelle di film e serie | `/media/film`, `/media/serie` |
+   | Percorso nel client → sul server | `/downloads` → `/media/download` |
+
+5. **Anti-bot**: *Acquisizione › Risoluzione delle verifiche anti-bot*, indirizzo `http://byparr:8191/`, **Salva** e **Prova**.
+6. **Fonti**: *Acquisizione › Aggiungi dal catalogo* (per i siti protetti spunta la verifica anti-bot), oppure un indirizzo Torznab con la sua chiave; poi **Prova**.
+7. **Qualità e utenti**: scegli il profilo delle richieste in *Qualità*, crea gli utenti e i loro limiti.
+
+Non esporre la porta direttamente su Internet: da fuori casa usa una VPN o un proxy con HTTPS.
 
 ## Aggiornamento
 
 1. Fai una copia dei dati (sotto) e tieni da parte l'immagine in uso: `docker tag jellyfish:0.1.0 jellyfish:precedente`.
-2. Prendi la versione nuova: estrai l'archivio in una cartella **nuova** e portaci il tuo `.env`, oppure `git pull`.
+2. Prendi la versione nuova: `git pull` (con l'archivio, estrailo in una cartella **nuova** e portaci il tuo `.env`).
 3. Dalla cartella `docker`: `docker compose up -d --build`.
 
 Impostazioni e basi di dati restano. Per tornare indietro non basta il programma di prima, serve anche la copia dei dati fatta prima: i passi sono in [docker/LEGGIMI.md](docker/LEGGIMI.md).
@@ -122,8 +187,6 @@ L'archivio contiene password e chiavi: tienilo al sicuro. I video non sono compr
 | `patches/` | modifiche ai motori, applicate a versioni fissate |
 | `docker/` | immagine, avvio e guida all'installazione |
 | `tests/` | prove con servizi finti, senza uscire in rete (solo nel repository completo) |
-
-Le schermate di questa pagina si rifanno con `python -B tests/interfaccia/leggimi.py .run/readme web/dist docs/schermate/readme` (serve Pillow).
 
 ## Crediti e licenze
 
