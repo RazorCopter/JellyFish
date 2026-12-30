@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/src/assets/branding/banner-dark.png" alt="Jellyfish" width="360">
+<img src="docs/img/copertina.jpg" alt="Jellyfish, il media center e tracker hub" width="100%">
 
 ### Il media center di casa che cerca, richiede e scarica da sé
 
@@ -10,9 +10,7 @@ Guardare, chiedere e scaricare film e serie da **un solo server, un solo indiriz
 
 [Finalità](#finalità) · [Funzioni](#che-cosa-fa) · [Schermate](#schermate) · [Requisiti](#requisiti) · [Installazione](#installazione-passo-passo) · [Primo avvio](#primo-avvio) · [Limiti](#limiti-noti) · [Licenze](#crediti-e-licenze)
 
-<img src="docs/schermate/readme/01-home.png" alt="Pagina iniziale di Jellyfish" width="900">
-
-<sub>Titoli, trame, locandine, utenti e fonti di queste schermate sono inventati.</sub>
+<sub>Le immagini con il logo grande sono illustrazioni generate con l'IA, non schermate reali: le schermate vere sono nella sezione <a href="#schermate">Schermate</a>. La conversione dei video in 4K dipende dalla scheda grafica e non è stata provata; nessuna fonte è configurata in partenza.</sub>
 
 </div>
 
@@ -38,6 +36,8 @@ flowchart LR
 
 > Progetto personale e non ufficiale: non è affiliato a Jellyfin, Radarr, Sonarr, Prowlarr, Seerr o TMDB. Prima di usarlo leggi i [limiti noti](#limiti-noti) e l'[avviso sull'uso lecito](#uso-lecito).
 
+<p align="center"><img src="docs/img/animazione.gif" alt="Animazione di presentazione di Jellyfish" width="640"></p>
+
 ## Che cosa fa
 
 | | |
@@ -52,6 +52,16 @@ flowchart LR
 | 💾 **Copie** | Copia giornaliera delle basi di dati dei moduli. |
 
 ## Schermate
+
+<img src="docs/img/dashboard.jpg" alt="Dashboard e lettore (illustrazione)" width="100%">
+
+<img src="docs/img/tracker.jpg" alt="Fonti e richieste (illustrazione)" width="100%">
+
+### Schermate vere
+
+Titoli, trame, locandine, utenti e fonti sono inventati.
+
+![Pagina iniziale](docs/schermate/readme/01-home.png)
 
 | | |
 |---|---|

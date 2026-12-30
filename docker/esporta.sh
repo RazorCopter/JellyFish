@@ -7,5 +7,5 @@ out=$(realpath -m "$1")
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if [ -n "$(git status --porcelain)" ]; then echo "ci sono modifiche non salvate in un commit: non entrerebbero nell'archivio" >&2; exit 1; fi
 git -c core.autocrlf=false archive --format=tar.gz --prefix=jellyfish/ -o "$out" HEAD -- \
-    .dockerignore .gitattributes .gitignore Directory.Build.props LICENSE docker global.json patches src tools/prepara-motori.sh web README.md docs/schermate/readme
+    .dockerignore .gitattributes .gitignore Directory.Build.props LICENSE docker global.json patches src tools/prepara-motori.sh web README.md docs/schermate/readme docs/img
 echo "$out (commit $(git rev-parse --short HEAD))"
